@@ -1,0 +1,27 @@
+/* Theme variables: change colours / sizes here and the whole app updates */
+:root {
+  --color-primary: #7367f0;
+  --color-primary-dark: #5e50ee;
+  --color-primary-light: rgba(115, 103, 240, 0.16);
+  --color-bg: #f8f7fa;
+  --color-surface: #ffffff;
+  --color-text: #6f6b7d;
+  --color-heading: #444050;
+  --color-muted: #a5a3ae;
+  --color-border: #e6e5e8;
+
+  --font-main: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 0.5rem;
+  --shadow-card: 0 2px 6px rgba(75, 70, 92, 0.1);
+
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 78px;
+  --navbar-height: 64px;
+
+  /* Make Bootstrap's "primary" colour match our theme */
+  --bs-primary: #7367f0;
+  --bs-primary-rgb: 115, 103, 240;
+  --bs-primary-bg-subtle: #e9e7fd;
+  --bs-primary-text-emphasis: #4a3fc2;
+  --bs-link-color: #7367f0;
+}

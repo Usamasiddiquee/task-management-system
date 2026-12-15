@@ -1,0 +1,12 @@
+.app-navbar {
+  height: var(--navbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  background-color: var(--color-surface);
+  box-shadow: 0 2px 6px rgba(75, 70, 92, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}

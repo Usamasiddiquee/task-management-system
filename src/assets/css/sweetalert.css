@@ -1,0 +1,14 @@
+/* Custom SweetAlert2 styling. Class names are set in utils/sweetAlert.js */
+.swal-popup {
+  border-radius: var(--radius);
+  font-family: var(--font-main);
+}
+
+.swal-title {
+  color: var(--color-heading);
+  font-size: 1.4rem;
+}
+
+.swal-toast {
+  box-shadow: 0 4px 16px rgba(75, 70, 92, 0.2);
+}

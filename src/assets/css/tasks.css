@@ -1,0 +1,48 @@
+.task-title {
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.task-title:hover {
+  color: var(--color-primary);
+}
+
+.task-desc {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Status dropdown in the table, styled like a badge */
+.status-select {
+  width: auto;
+  min-width: 130px;
+  font-weight: 600;
+  border-radius: 50rem;
+  border-color: transparent;
+}
+
+.status-select.status-todo {
+  background-color: var(--bs-secondary-bg-subtle);
+  color: var(--bs-secondary-text-emphasis);
+}
+
+.status-select.status-in-progress {
+  background-color: var(--bs-info-bg-subtle);
+  color: var(--bs-info-text-emphasis);
+}
+
+.status-select.status-done {
+  background-color: var(--bs-success-bg-subtle);
+  color: var(--bs-success-text-emphasis);
+}
+
+/* Small grey label above a value (task details) */
+.detail-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-muted);
+  margin-bottom: 0.25rem;
+}
