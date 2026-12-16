@@ -9,7 +9,7 @@ if (PHP_SAPI !== 'cli')
 
 $alltables = new AllTables();
 
-$email = 'admin@example.com';
+$email = 'newadmin@example.com';
 
 $sql = "SELECT id FROM users WHERE email = ?";
 

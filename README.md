@@ -22,7 +22,7 @@ Admins can manage all tasks; regular users can manage only their own tasks.
 
 ### 1. Database
 
-Start MySQL, create `task_management_system` in phpMyAdmin and import `backend/database/schema.sql`. Ensure the roles table contains `1 = admin` and `2 = user`.
+Start MySQL, create `task_management_system` in phpMyAdmin and import `backend/database/task_management_system.sql`. Ensure the roles table contains `1 = admin` and `2 = user`.
 
 ### 2. Backend
 
@@ -46,7 +46,7 @@ php database/seed.php
 php -S localhost:8000 -t public public/index.php
 ```
 
-Admin email: `admin@example.com`. Use the password entered during seeding. Regular users can register from the application.
+Admin email: `newadmin@example.com`. Use the password entered during seeding. Regular users can register from the application.
 
 ### 3. Frontend
 
