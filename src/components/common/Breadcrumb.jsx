@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-// Page title + breadcrumb. items = [{ label, to }]  (last item has no "to")
+
 function Breadcrumb({ title, items = [] }) {
   return (
     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
