@@ -1,71 +1,100 @@
-import appConfig from "../config/appConfig";
-import { ROLES, STORAGE_KEYS } from "../config/constants";
-import { getItem, setItem, removeItem, delay } from "../utils/storage";
-import { getToday } from "../utils/dateFormatter";
-import { readUsers, writeUsers, removePassword } from "./userService";
+import { apiRequest } from "./api";
+import { STORAGE_KEYS } from "../config/constants";
+import { getItem, setItem, removeItem } from "../utils/storage";
 
-// Dummy auth. Later each function becomes a fetch() call to the PHP API.
 const authService = {
-  // POST /api/auth/login
-  async login({ email, password }) {
-    await delay();
-    const user = readUsers().find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password
-    );
-    if (!user) throw new Error("Invalid email or password");
 
-    const session = {
-      token: `dummy-token-${user.id}`,
-      user: removePassword(user),
-      expiresAt: Date.now() + appConfig.sessionMinutes * 60 * 1000,
-    };
-    setItem(STORAGE_KEYS.SESSION, session);
-    return session;
-  },
+    // Login
+    async login({ email, password }) {
 
-  // POST /api/auth/register  (public registration always creates a normal user)
-  async register({ name, email, password }) {
-    await delay();
-    const users = readUsers();
-    if (users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
-      throw new Error("This email is already registered");
+        const result = await apiRequest(
+            "/auth/login",
+            "POST",
+            { email: email.trim(), password },
+            false
+        );
+
+        setItem(STORAGE_KEYS.SESSION, result.data);
+
+        return result.data;
+    },
+
+    // Register
+    async register({ name, email, password }) {
+
+        const result = await apiRequest(
+            "/auth/register",
+            "POST",
+            { name, email, password },
+            false
+        );
+
+        return result.data;
+    },
+
+    // Logout
+    async logout() {
+
+        if (this.getSession()) {
+            try {
+                await apiRequest("/auth/logout", "POST");
+            } catch (error) {
+                if (error.status !== 401) throw error;
+            }
+        }
+
+        this.clearSession();
+    },
+
+    // Get Logged-in User
+    async getCurrentUser() {
+
+        const result = await apiRequest("/auth/me");
+
+        return result.data;
+    },
+
+    // Get Saved Session
+    getSession() {
+
+        const session = getItem(STORAGE_KEYS.SESSION);
+
+        if (
+            !session?.user ||
+            typeof session.token !== "string" ||
+            session.token.startsWith("dummy-") ||
+            !Number.isFinite(session.expiresAt) ||
+            Date.now() >= session.expiresAt
+        ) {
+            this.clearSession();
+            return null;
+        }
+
+        return session;
+    },
+
+    // Update Session User
+    updateSessionUser(user) {
+
+        const currentSession = this.getSession();
+
+        if (!currentSession) return null;
+
+        const session = {
+            ...currentSession,
+            user
+        };
+
+        setItem(STORAGE_KEYS.SESSION, session);
+
+        return session;
+    },
+
+    // Remove Session
+    clearSession() {
+
+        removeItem(STORAGE_KEYS.SESSION);
     }
-
-    const newUser = {
-      id: Math.max(...users.map((u) => u.id)) + 1,
-      name: name.trim(),
-      email: email.trim(),
-      password,
-      role_id: 2,
-      role: ROLES.USER,
-      created_at: getToday(),
-    };
-    writeUsers([...users, newUser]);
-    return removePassword(newUser);
-  },
-
-  // POST /api/auth/logout
-  logout() {
-    removeItem(STORAGE_KEYS.SESSION);
-  },
-
-  // GET /api/auth/me  (returns null when not logged in or session expired)
-  getSession() {
-    const session = getItem(STORAGE_KEYS.SESSION);
-    if (!session) return null;
-    if (Date.now() > session.expiresAt) {
-      removeItem(STORAGE_KEYS.SESSION);
-      return null;
-    }
-    return session;
-  },
-
-  // Keeps the saved session in sync after a profile update
-  updateSessionUser(user) {
-    const session = { ...getItem(STORAGE_KEYS.SESSION), user };
-    setItem(STORAGE_KEYS.SESSION, session);
-    return session;
-  },
 };
 
 export default authService;

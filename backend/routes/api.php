@@ -1,5 +1,7 @@
 <?php
-
+use App\Controllers\UserController;
+use App\Controllers\DashboardController;
+use App\Controllers\TaskController;
 use App\Controllers\AuthController;
 use App\Utils\Response;
 
@@ -11,6 +13,62 @@ $uri = parse_url(
 );
 
 $uri = rtrim($uri, '/');
+// Dynamic Task Routes
+
+if (preg_match('/^\/api\/tasks\/([1-9][0-9]*)$/', $uri, $matches))
+{
+    $id = filter_var($matches[1], FILTER_VALIDATE_INT);
+
+    if (!$id)
+    {
+        Response::send(false, 'Invalid task ID', null, 400);
+    }
+
+    $task = new TaskController();
+
+    if ($method === 'GET')
+    {
+        $task->show($id);
+    }
+
+    if ($method === 'PUT')
+    {
+        $task->update($id);
+    }
+
+    if ($method === 'DELETE')
+    {
+        $task->delete($id);
+    }
+
+    Response::send(
+        false,
+        'Method not allowed',
+        null,
+        405
+    );
+}
+
+// Dynamic User Routes
+
+if (preg_match('/^\/api\/users\/([1-9][0-9]*)$/', $uri, $matches))
+{
+    $id = filter_var($matches[1], FILTER_VALIDATE_INT);
+
+    if (!$id)
+    {
+        Response::send(false, 'Invalid user ID', null, 400);
+    }
+
+    $userController = new UserController();
+
+    if ($method === 'PUT')
+    {
+        $userController->update($id);
+    }
+
+    Response::send(false, 'Method not allowed', null, 405);
+}
 
 switch ($uri)
 {
@@ -97,6 +155,86 @@ case '/api/auth/me':
     );
 
     break;
+
+
+    // Task Management API
+
+// Task Management API
+
+case '/api/tasks':
+
+    $task = new TaskController();
+
+    if ($method === 'POST')
+    {
+        $task->create();
+    }
+
+    if ($method === 'GET')
+    {
+        $task->index();
+    }
+
+    Response::send(
+        false,
+        'Method not allowed',
+        null,
+        405
+    );
+
+    break;
+
+    // View All Users
+
+case '/api/users':
+
+    if ($method === 'GET')
+    {
+        $userController = new UserController();
+
+        $userController->index();
+    }
+
+    Response::send(false, 'Method not allowed', null, 405);
+
+    break;
+
+
+// Dashboard Statistics
+
+case '/api/dashboard/stats':
+
+    if ($method === 'GET')
+    {
+        $dashboard = new DashboardController();
+
+        $dashboard->index();
+    }
+
+    Response::send(false, 'Method not allowed', null, 405);
+
+    break;
+
+    // Logout API
+
+case '/api/auth/logout':
+
+    if ($method === 'POST')
+    {
+        $auth = new AuthController();
+
+        $auth->logout();
+    }
+
+    Response::send(
+        false,
+        'Method not allowed',
+        null,
+        405
+    );
+
+    break;
+    
 
     default:
 

@@ -44,6 +44,7 @@ define('DB_PREFIX', '');
 define('USERS_TABLE', 'users');
 define('ROLES_TABLE', 'roles');
 define('TASKS_TABLE', 'tasks');
+define('REVOKED_TOKENS_TABLE', 'revoked_tokens');
 
 // JWT Configuration
 

@@ -6,7 +6,6 @@ use AllTables;
 use App\Services\JwtService;
 use App\Utils\Response;
 
-
 class AuthMiddleware
 {
     public static function authenticate()
@@ -49,6 +48,8 @@ class AuthMiddleware
             );
         }
 
+        // Validate User ID
+
         $user_id = filter_var(
             $payload['sub'] ?? null,
             FILTER_VALIDATE_INT
@@ -64,9 +65,31 @@ class AuthMiddleware
             );
         }
 
-        // Fetch Current User
-
         $alltables = new AllTables();
+
+        // Check Revoked Token (Logout)
+
+        $token_hash = hash('sha256', $token);
+
+        $sql = "SELECT id FROM revoked_tokens
+                WHERE token_hash = ?";
+
+        $revoked = $alltables->getInfo(
+            $sql,
+            [$token_hash]
+        );
+
+        if (count($revoked) > 0)
+        {
+            Response::send(
+                false,
+                'Session expired. Please login again.',
+                null,
+                401
+            );
+        }
+
+        // Fetch Current User
 
         $sql = "SELECT
                     u.id,
@@ -100,6 +123,7 @@ class AuthMiddleware
 
         return $data[0];
     }
+
 
     // Check Admin Permission
 

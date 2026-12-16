@@ -1,0 +1,18 @@
+# Frontend
+/node_modules/
+/dist/
+/.env
+/.env.local
+
+# Backend
+/backend/vendor/
+/backend/.env
+
+# Logs
+*.log
+
+# IDE and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

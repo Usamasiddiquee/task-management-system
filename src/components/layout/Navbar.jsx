@@ -1,18 +1,34 @@
 import { Link, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
-import { confirmLogout, showToast } from "../../utils/sweetAlert";
+import {
+    confirmLogout,
+    showToast,
+    showError
+} from "../../utils/sweetAlert";
 
 function Navbar({ onToggleSidebar }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
+ const handleLogout = async () => {
+
     const confirmed = await confirmLogout();
+
     if (!confirmed) return;
-    logout();
-    navigate("/login");
-    showToast("success", "Logged out successfully");
-  };
+
+    try {
+
+        await logout();
+
+        navigate("/login");
+
+        showToast("success", "Logged out successfully");
+
+    } catch (error) {
+
+        showError("Logout failed", error.message);
+    }
+};
 
   return (
     <header className="app-navbar">

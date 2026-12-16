@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import taskService from "../services/taskService";
 import useAuth from "./useAuth";
 
-// Loads ONE task by id (used by the Edit and View pages).
-// 404 -> /404 page, 403 -> /403 page
+
 export default function useTask(id) {
   const { user } = useAuth();
   const navigate = useNavigate();

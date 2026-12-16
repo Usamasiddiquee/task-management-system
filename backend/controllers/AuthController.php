@@ -300,4 +300,61 @@ public function me()
         200
     );
 }
+// Logout
+
+public function logout()
+{
+    AuthMiddleware::authenticate();
+
+    $authorization =
+        $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+
+    preg_match(
+        '/^Bearer\s+(\S+)$/i',
+        $authorization,
+        $matches
+    );
+
+    $token = $matches[1];
+
+    $payload = JwtService::verifyToken($token);
+
+    $array = array();
+
+    $array['token_hash'] = hash('sha256', $token);
+
+    $array['expires_at'] = date(
+        'Y-m-d H:i:s',
+        $payload['exp']
+    );
+
+    try
+    {
+        $addform = $this->alltables->AddInfo(
+            $array,
+            REVOKED_TOKENS_TABLE
+        );
+    }
+    catch (\mysqli_sql_exception $e)
+    {
+        if ($e->getCode() != 1062)
+        {
+            throw $e;
+        }
+
+        $addform = true;
+    }
+
+    if ($addform)
+    {
+        Response::send(
+            true,
+            'Logout successful',
+            null,
+            200
+        );
+    }
+
+    Response::send(false, 'Logout failed', null, 500);
+}
 }

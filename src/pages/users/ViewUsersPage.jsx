@@ -4,27 +4,22 @@ import ErrorState from "../../components/common/ErrorState";
 import { RoleBadge } from "../../components/common/StatusBadge";
 import { TableSkeleton } from "../../components/common/Loader";
 import StatCard from "../../components/dashboard/StatCard";
-import useTasks from "../../hooks/useTasks";
 import useUsers from "../../hooks/useUsers";
-import { formatDate, isOverdue } from "../../utils/dateFormatter";
+// import { formatDate, isOverdue } from "../../utils/dateFormatter";
+import { formatDate } from "../../utils/dateFormatter";
 
 // Admin only: registered users + task statistics per user
 function ViewUsersPage() {
   const { users, loading, error } = useUsers();
-  const { tasks } = useTasks();
-
-  const rows = users.map((user) => {
-    const userTasks = tasks.filter((task) => task.user_id === user.id);
-    return {
-      ...user,
-      total: userTasks.length,
-      todo: userTasks.filter((t) => t.status === "todo").length,
-      inProgress: userTasks.filter((t) => t.status === "in-progress").length,
-      done: userTasks.filter((t) => t.status === "done").length,
-      overdue: userTasks.filter((t) => isOverdue(t.due_date, t.status)).length,
-    };
-  });
-
+  
+ const rows = users.map((user) => ({
+    ...user,
+    total: Number(user.total_tasks),
+    todo: Number(user.todo),
+    inProgress: Number(user.in_progress),
+    done: Number(user.completed),
+    overdue: Number(user.overdue)
+}));
   const adminCount = users.filter((u) => u.role === "admin").length;
 
   let content;

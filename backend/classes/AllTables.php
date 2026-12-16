@@ -33,7 +33,13 @@ class AllTables
             'due_date',
             'created_at',
             'updated_at'
-        ]
+        ],
+        'revoked_tokens' => [
+            'id',
+            'token_hash',
+            'expires_at',
+            'created_at'
+        ]           
     ];
 
     public function __construct()

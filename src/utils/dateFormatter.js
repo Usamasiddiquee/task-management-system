@@ -7,11 +7,6 @@ export const toInputDate = (date) =>
 export const getToday = () => toInputDate(new Date());
 
 // Used by dummy data so some tasks are always overdue / upcoming
-export const daysFromNow = (days) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return toInputDate(date);
-};
 
 // "2026-12-15" -> "15 Dec 2026"
 export const formatDate = (dateString) => {

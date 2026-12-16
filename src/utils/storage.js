@@ -18,6 +18,4 @@ export const removeItem = (key) => {
   localStorage.removeItem(key);
 };
 
-// Fake network delay so loading states are visible
-export const delay = (ms = appConfig.fakeDelay) =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+

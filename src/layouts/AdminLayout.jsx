@@ -4,10 +4,9 @@ import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 
-// Sidebar + top navbar + page content (used by all logged-in pages)
 function AdminLayout() {
-  const [collapsed, setCollapsed] = useState(false); // desktop: narrow sidebar
-  const [mobileOpen, setMobileOpen] = useState(false); // mobile: slide-in sidebar
+  const [collapsed, setCollapsed] = useState(false); 
+  const [mobileOpen, setMobileOpen] = useState(false); 
 
   const handleToggle = () => {
     if (window.innerWidth < 992) setMobileOpen(!mobileOpen);

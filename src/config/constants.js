@@ -22,8 +22,4 @@ export const STORAGE_KEYS = {
 // Rows per page in the task table
 export const PAGE_SIZE = 5;
 
-// Shown on the login page
-export const DEMO_CREDENTIALS = [
-  { role: "Admin", email: "admin@example.com", password: "admin123" },
-  { role: "User", email: "user@example.com", password: "user123" },
-];
+

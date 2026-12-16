@@ -17,6 +17,9 @@ class JwtService
         $payload['sub'] = (string) $user['id'];
         $payload['role'] = $user['role'];
 
+        $payload['jti'] = bin2hex(random_bytes(16));
+
+
         return JWT::encode(
             $payload,
             JWT_SECRET,

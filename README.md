@@ -1,94 +1,86 @@
-# Task Management System (Frontend)
+# Task Management System
 
-React + Vite frontend for a Task Management System. It runs fully on **dummy data** (saved in `localStorage`), so no backend is needed yet. The service layer is ready to be switched to a PHP REST API later.
+Full-stack task management application built for the PHP / MySQL / React Developer assessment.
 
-## Setup
+## Tech Stack
+
+- Frontend: React, Vite, Bootstrap 5, React Router, Font Awesome, SweetAlert2
+- Backend: Core PHP (OOP), Composer, MySQLi, JWT and REST APIs
+- Database: MySQL / MariaDB
+
+## Features
+
+- Admin and user login, registration and logout with JWT authentication
+- Role-based authorization and password hashing
+- Task CRUD, status updates, search, filters and server-side pagination
+- Dashboard statistics, user listing and profile management
+- Input validation, prepared statements and error handling
+
+Admins can manage all tasks; regular users can manage only their own tasks.
+
+## Installation
+
+### 1. Database
+
+Start MySQL, create `task_management_system` in phpMyAdmin and import `backend/database/schema.sql`. Ensure the roles table contains `1 = admin` and `2 = user`.
+
+### 2. Backend
+
+From the project root:
 
 ```bash
-npm install
+cd backend
+composer install
+```
+
+Copy `backend/.env.example` to `backend/.env`, configure database credentials and generate a JWT secret:
+
+```bash
+php -r "echo bin2hex(random_bytes(32));"
+```
+
+Paste the output into `JWT_SECRET` in `.env`. Create an admin and start PHP:
+
+```bash
+php database/seed.php
+php -S localhost:8000 -t public public/index.php
+```
+
+Admin email: `admin@example.com`. Use the password entered during seeding. Regular users can register from the application.
+
+### 3. Frontend
+
+Open a second terminal in the project root. Create a root `.env` from `.env.example` and set `VITE_API_URL=http://localhost:8000/api`.
+
+```bash
+npm ci
 npm run dev
 ```
 
-Open the URL shown in the terminal (usually http://localhost:5173).
+Open http://localhost:5173. The backend runs at http://localhost:8000/api. The backend CORS origin must match the frontend URL.
 
-Optional: copy `.env.example` to `.env` to change the app name or the future API URL.
+## Database Optimization
 
-## Demo logins
+The schema uses primary and foreign keys, unique email and token-hash indexes, and task indexes including `(user_id, status)` for owner-scoped filtering. Server-side pagination uses `LIMIT` and `OFFSET`.
 
-| Role  | Email             | Password |
-|-------|-------------------|----------|
-| Admin | admin@example.com | admin123 |
-| User  | user@example.com  | user123  |
+Example verification queries:
 
-Other dummy users: `sara@example.com / sara123`, `rahul@example.com / rahul123`.
-New accounts created on the Register page are always normal users.
-
-## Tech stack
-
-React, Vite, Bootstrap 5, Font Awesome, SweetAlert2, React Router DOM, plain JavaScript (JSX), custom CSS.
-
-## What works
-
-- Login, Register, Logout, form validation, password show/hide
-- Protected routes (`ProtectedRoute`) and role routes (`RoleRoute`)
-- Simulated session expiry (30 minutes, change `sessionMinutes` in `src/config/appConfig.js`)
-- Dashboard: stat cards, progress overview and recent tasks (update when tasks change)
-- Manage Tasks: list, search by title, filter by status / priority (and user for admin), pagination, quick-view modal, change status, edit, delete (SweetAlert2 confirm)
-- Add / Edit task with reusable form and validation
-- Admin: sees all tasks with owner info, can filter by user, Users page with per-user task statistics
-- Profile page (view and edit name / email, role)
-- 403 and 404 pages
-- Loading skeletons, empty states and error states
-
-## How roles work
-
-| | Admin | User |
-|---|---|---|
-| Tasks | All users' tasks | Only own tasks |
-| Task owner field | Can choose | Hidden (always self) |
-| `/users` page | Yes | Redirected to 403 |
-
-Frontend checks are for demonstration only. Real security will be done in the PHP backend.
-
-## Folder structure (short)
-
-```
-src/
-  assets/css/     one CSS file per area (variables, layout, sidebar...)
-  components/     reusable UI (common, layout, dashboard, tasks)
-  layouts/        AuthLayout (centered) and AdminLayout (sidebar + navbar)
-  pages/          one folder per feature
-  context/        AuthContext, TaskContext (global state)
-  hooks/          useAuth, useTasks, useUsers, useTask
-  routes/         AppRoutes, ProtectedRoute, RoleRoute
-  services/       authService, taskService, userService  <-- dummy API
-  data/           dummyUsers, dummyTasks, dummyRoles
-  utils/          sweetAlert, validation, storage, dateFormatter
-  config/         constants, appConfig
+```sql
+EXPLAIN SELECT id FROM users WHERE email = 'admin@example.com';
+EXPLAIN SELECT id, title FROM tasks WHERE user_id = 2 AND status = 'todo' LIMIT 5;
+EXPLAIN SELECT id FROM tasks WHERE due_date < CURDATE() AND status <> 'done';
 ```
 
-## Connecting the PHP API later
+Run EXPLAIN against the imported database to inspect the actual query plans.
 
-Pages never read `localStorage` directly. Only the files in `src/services/` do. To connect the backend, replace the body of each service function with a `fetch()` call:
+## Assessment Completion
 
-| Service function | Endpoint |
-|---|---|
-| `authService.register` | POST /api/auth/register |
-| `authService.login` | POST /api/auth/login |
-| `authService.logout` | POST /api/auth/logout |
-| `authService.getSession` | GET /api/auth/me |
-| `taskService.getTasks` | GET /api/tasks |
-| `taskService.getTaskById` | GET /api/tasks/:id |
-| `taskService.createTask` | POST /api/tasks |
-| `taskService.updateTask` | PUT /api/tasks/:id |
-| `taskService.deleteTask` | DELETE /api/tasks/:id |
-| `userService.getUsers` | GET /api/users |
+- Task 1: Full-stack CRUD application — implemented
+- Task 2: Authentication and authorization — implemented
+- Task 3: Database design and optimization — schema, indexes and example verification queries included
 
-Notes for the backend:
-- Task fields: `id, title, description, status (todo | in-progress | done), priority (low | medium | high), due_date (YYYY-MM-DD), user_id, created_at`.
-- The list endpoint should return `owner_name` and `owner_email` (a JOIN with users) for the admin view.
-- Services throw an `Error` with a `status` property (403 / 404). Keep that when switching to real API errors.
+Optional Tasks 4–7 (Docker, Node.js/PostgreSQL, AWS/GCP and AI integration) were not implemented.
 
-## Reset dummy data
+**Time Spent:** Approximately 9.5 hours across two days.
 
-Open the browser console and run `localStorage.clear()`, then refresh.
+**Author:** Usama Siddiquee
